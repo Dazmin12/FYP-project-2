@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Validation · Bezier & NB1</title>
+  <meta name="description" content="Validation dashboard for Bezier and NB1 ergonomic chair curves." />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="validation-page">
+  <div class="cursor-glow" aria-hidden="true"></div>
+
+  <header class="topbar" id="top">
+    <a class="brand" href="index.html" aria-label="Back to main page">
+      <span class="brand-mark">BN</span>
+      <span>
+        <strong>Validation</strong>
+        <small>G0 · G1 · C1 · C2 · κ</small>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="index.html#visualizer">Visualizer</a>
+      <a href="index.html#morph">Animation</a>
+      <a href="index.html#human">Sitting View</a>
+      <a href="#tables" class="nav-pill">Tables</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero compact-hero section-pad">
+      <div class="hero-copy reveal">
+        <p class="eyebrow">Smoothness checks</p>
+        <h1>Validation graphs and tables for every degree.</h1>
+        <p class="hero-text">
+          A smaller mean change in tangent angle, first derivative, second derivative, or curvature
+          means the curve is smoother at that join. Use the degree selector below to compare Bezier vs NB1.
+        </p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#dashboard">See graphs</a>
+          <a class="btn soft"    href="index.html">Back to visualizer</a>
+        </div>
+      </div>
+      <div class="validation-summary reveal delay-1" id="validationSummary"></div>
+    </section>
+
+    <section id="dashboard" class="section-pad">
+      <div class="section-heading reveal">
+        <p class="eyebrow">Compare curves</p>
+        <h2>Select a degree to compare Bezier and NB1.</h2>
+        <p>Graphs are computed from the same control points and basis functions as the main visualizer.</p>
+      </div>
+
+      <div class="validation-controls reveal delay-1">
+        <span class="control-label">Degree</span>
+        <div class="degree-grid validation-degree-grid" role="group" aria-label="Validation degree">
+          <button class="val-degree"        data-val-degree="2">2</button>
+          <button class="val-degree"        data-val-degree="3">3</button>
+          <button class="val-degree active" data-val-degree="4">4</button>
+          <button class="val-degree"        data-val-degree="5">5</button>
+        </div>
+      </div>
+
+      <div class="validation-grid reveal delay-2">
+        <article class="plot-card validation-card">
+          <div class="plot-head">
+            <div>
+              <p class="eyebrow small">Shape check</p>
+              <h3 id="shapeTitle">Bezier vs NB1 Degree 4</h3>
+            </div>
+            <span class="badge">G0 joins</span>
+          </div>
+          <svg id="shapeValidationPlot" class="plot-svg" role="img" aria-label="Shape validation plot"></svg>
+        </article>
+
+        <article class="plot-card validation-card">
+          <div class="plot-head">
+            <div>
+              <p class="eyebrow small">Smoothness</p>
+              <h3 id="smoothTitle">Tangent and curvature</h3>
+            </div>
+            <span class="badge">G1 + κ</span>
+          </div>
+          <svg id="smoothValidationPlot" class="plot-svg" role="img" aria-label="Smoothness plot"></svg>
+        </article>
+      </div>
+    </section>
+
+    <section id="tables" class="section-pad table-section">
+      <div class="section-heading reveal">
+        <p class="eyebrow">Data tables</p>
+        <h2>Join checks, smoothness summary, and curvature values.</h2>
+        <p>All values are calculated in the browser using the corrected validation formulas.</p>
+      </div>
+
+      <div class="table-grid reveal delay-1">
+        <article class="data-card">
+          <div class="data-card-head">
+            <h3>Join point check</h3>
+            <span id="joinDegreeBadge">Degree 4</span>
+          </div>
+          <div class="table-wrap" id="joinTable"></div>
+        </article>
+
+        <article class="data-card">
+          <div class="data-card-head">
+            <h3>Smoothness summary</h3>
+            <span>All degrees</span>
+          </div>
+          <div class="table-wrap" id="summaryTable"></div>
+        </article>
+
+        <article class="data-card wide">
+          <div class="data-card-head">
+            <h3>Curvature at exact t points</h3>
+            <span>Averaged |κ|</span>
+          </div>
+          <div class="table-wrap" id="curvatureTable"></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Validation dashboard · Bezier and NB1 ergonomic chair curves</p>
+    <a href="index.html">Back to main page →</a>
+  </footer>
+
+  <script type="module" src="js/validation-page.js"></script>
+</body>
+</html>

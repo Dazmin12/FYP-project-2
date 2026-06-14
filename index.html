@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bezier & NB1 Chair Visualizer</title>
+  <meta name="description" content="Interactive Bezier and NB1 ergonomic chair curve visualizer with degree animation and sitting posture." />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="cursor-glow" aria-hidden="true"></div>
+
+  <header class="topbar" id="top">
+    <a class="brand" href="#top" aria-label="Go to top">
+      <span class="brand-mark">BN</span>
+      <span>
+        <strong>Bezier × NB1</strong>
+        <small>Ergonomic chair curves</small>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#visualizer">Visualizer</a>
+      <a href="#morph">Animation</a>
+      <a href="#human">Sitting View</a>
+      <a href="validation.html">Validation</a>
+      <a href="#run" class="nav-pill">Run Locally</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero section-pad">
+      <div class="hero-copy reveal">
+        <p class="eyebrow">MATLAB curves, now in the browser</p>
+        <h1>Explore how Bezier and NB1 curves shape an ergonomic chair.</h1>
+        <p class="hero-text">
+          Pick a curve type and degree, toggle control points, watch the shape grow from Degree 2 to 5,
+          and see a person sit down on the modelled chair.
+        </p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#visualizer">Open visualizer</a>
+          <a class="btn soft"    href="validation.html">See validation</a>
+        </div>
+        <div class="stat-strip" aria-label="Project highlights">
+          <span><strong>2</strong> curve types</span>
+          <span><strong>4</strong> degrees</span>
+          <span><strong>5</strong> segments</span>
+          <span><strong>0.01</strong> dt step</span>
+        </div>
+      </div>
+      <div class="hero-panel reveal delay-1" aria-hidden="true">
+        <svg id="heroChair" role="img" aria-label="Animated chair curve"></svg>
+      </div>
+    </section>
+
+    <!-- Visualizer -->
+    <section id="visualizer" class="section-pad visualizer-section">
+      <div class="section-heading reveal">
+        <p class="eyebrow">Curve workspace</p>
+        <h2>Choose a curve type and degree.</h2>
+        <p>
+          The same control-point logic from MATLAB, rendered live in the browser.
+          Toggle control polygons to see how each point pulls the curve.
+        </p>
+      </div>
+
+      <div class="workspace reveal delay-1">
+        <aside class="control-panel" aria-label="Curve controls">
+
+          <div class="panel-card">
+            <span class="control-label">Curve type</span>
+            <div class="segmented" role="group" aria-label="Curve type">
+              <button class="seg active" data-curve="Bezier">Bezier</button>
+              <button class="seg"        data-curve="NB1">NB1</button>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <span class="control-label">Degree</span>
+            <div class="degree-grid" role="group" aria-label="Degree">
+              <button class="degree active" data-degree="2">2</button>
+              <button class="degree"        data-degree="3">3</button>
+              <button class="degree"        data-degree="4">4</button>
+              <button class="degree"        data-degree="5">5</button>
+            </div>
+          </div>
+
+          <div class="panel-card switch-row">
+            <div>
+              <span class="control-label">Control polygon</span>
+              <p class="mini-text">Show or hide the dashed control lines.</p>
+            </div>
+            <label class="switch" aria-label="Toggle control polygon">
+              <input id="polygonToggle" type="checkbox" checked />
+              <span></span>
+            </label>
+          </div>
+
+          <div class="panel-card">
+            <span class="control-label">Actions</span>
+            <button class="btn full"       id="animateCurrent">Re-animate curve</button>
+            <button class="btn ghost full" id="resetView" style="margin-top:8px">Reset to default</button>
+          </div>
+
+          <div class="info-card" id="infoCard" aria-live="polite"></div>
+        </aside>
+
+        <section class="plot-card" aria-label="Curve plot">
+          <div class="plot-head">
+            <div>
+              <p class="eyebrow small">Selected profile</p>
+              <h3 id="plotTitle">Bezier Degree 2</h3>
+            </div>
+            <span class="badge" id="modeBadge">Bezier mode</span>
+          </div>
+          <svg id="mainPlot" class="plot-svg" role="img" aria-label="Curve plot"></svg>
+          <div class="plot-footer">
+            <span id="formulaText"></span>
+            <span class="legend-note"><i></i> curve &nbsp; <b></b> control polygon</span>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- Morph animation -->
+    <section id="morph" class="section-pad">
+      <div class="section-heading reveal">
+        <p class="eyebrow">Degree animation</p>
+        <h2>Watch the chair grow from Degree 2 to 5 — then see all degrees together.</h2>
+        <p>
+          The animation steps through each degree one at a time so you can see exactly how extra
+          control points change the shape. It ends with all four degrees overlaid for comparison.
+        </p>
+      </div>
+
+      <div class="morph-grid reveal delay-1">
+        <div class="morph-stage">
+          <svg id="morphPlot" class="plot-svg" role="img" aria-label="Degree morph animation"></svg>
+          <div class="timeline">
+            <span class="timeline-deg-label active" data-deg="2">Degree 2</span>
+            <span class="timeline-deg-label"        data-deg="3">Degree 3</span>
+            <span class="timeline-deg-label"        data-deg="4">Degree 4</span>
+            <span class="timeline-deg-label"        data-deg="5">Degree 5</span>
+            <span class="timeline-combined"                      style="opacity:0">All 4</span>
+            <div class="timeline-track"><div id="timelineFill"></div></div>
+          </div>
+        </div>
+
+        <div class="morph-controls">
+          <div class="panel-card">
+            <span class="control-label">Curve type</span>
+            <div class="segmented compact" role="group" aria-label="Morph curve type">
+              <button class="morph-curve active" data-morph-curve="Bezier">Bezier</button>
+              <button class="morph-curve"        data-morph-curve="NB1">NB1</button>
+            </div>
+          </div>
+
+          <div class="panel-card switch-row">
+            <div>
+              <span class="control-label">Show polygon</span>
+              <p class="mini-text">Fades in during the final degree.</p>
+            </div>
+            <label class="switch" aria-label="Toggle morph polygon">
+              <input id="morphPolygonToggle" type="checkbox" checked />
+              <span></span>
+            </label>
+          </div>
+
+          <button class="btn primary full" id="playMorph">Play animation</button>
+
+          <p class="note-box">
+            Each degree pauses briefly so you can see the shape before it transitions. 
+            The final frame overlays all four degrees so the growth is easy to compare.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Human sitting sketch -->
+    <section id="human" class="section-pad human-section">
+      <div class="section-heading reveal">
+        <p class="eyebrow">Ergonomic context</p>
+        <h2>A person walking in and sitting on the chair.</h2>
+        <p>
+          Press the button to watch a stick-figure walk up and sit down on the curve-modelled chair.
+          This helps show how the backrest and seat curves relate to a real sitting posture.
+        </p>
+      </div>
+
+      <div class="human-grid reveal delay-1">
+        <div class="human-card">
+          <svg id="humanSketch" role="img" aria-label="Person sitting on curve-designed chair"></svg>
+          <div class="human-actions">
+            <button class="btn primary" id="sitAnimate">Animate — walk in &amp; sit</button>
+            <button class="btn soft"    id="postureReset">Reset</button>
+          </div>
+        </div>
+
+        <div class="explain-stack">
+          <article class="explain-card">
+            <span>01</span>
+            <h3>Backrest curve</h3>
+            <p>The upper segments form the backrest. Smooth curvature here supports the upper back and shoulders.</p>
+          </article>
+          <article class="explain-card">
+            <span>02</span>
+            <h3>Seat transition</h3>
+            <p>The lower segments describe the seat-to-back join. Continuity here prevents pressure points.</p>
+          </article>
+          <article class="explain-card">
+            <span>03</span>
+            <h3>Validation link</h3>
+            <p>The validation page shows G0, G1, C1, C2, and curvature data in graphs and tables.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Run locally -->
+    <section id="run" class="section-pad run-section reveal">
+      <div class="run-card">
+        <div>
+          <p class="eyebrow">Run it yourself</p>
+          <h2>Open locally in one command.</h2>
+          <p>Open this folder in VS Code and use Live Server, or run the Python command below.</p>
+        </div>
+        <pre><code>python -m http.server 5500
+
+# Then open:
+http://localhost:5500</code></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Bezier and NB1 Curve Modelling · Ergonomic Furniture Design · Localhost Prototype</p>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
